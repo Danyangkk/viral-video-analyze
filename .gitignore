@@ -1,0 +1,43 @@
+# API 密钥
+.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# 测试与缓存
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+
+# 用户数据(避免开源仓库混入私有视频/分析结果)
+output/
+outputs/
+test-output*/
+*.mp4
+*.mov
+*.avi
+*.webm
+*.mkv
+analysis.json
+analysis.raw.txt
+report.html
+clips/
+
+# 允许 examples 目录里的示例文件
+!examples/example_*.json
+!examples/example_*.html
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

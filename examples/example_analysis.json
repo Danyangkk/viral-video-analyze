@@ -1,0 +1,129 @@
+{
+  "_meta": {
+    "source_video": "/path/to/sample.mp4",
+    "model": "gemini-2.5-pro",
+    "vertical": "beauty",
+    "context": "护肤品种草视频示例",
+    "analyzed_at": "2026-06-04 14:32:11"
+  },
+  "video_meta": {
+    "title": "三秒沉浸感 · 早 C 晚 A 神级搭配",
+    "duration_seconds": 28.4,
+    "platform_guess": "douyin",
+    "category": "美妆个护",
+    "target_audience": "22-32 岁 一线/新一线 城市职场女性"
+  },
+  "viral_analysis": {
+    "overall_score": 8.5,
+    "hook_strength": 9.0,
+    "narrative_structure": "反转式",
+    "core_appeal": "把功效话术包装成戏剧性反转,3 秒锁住注意力 27 秒",
+    "viral_formula": "强对比开场 + 痛点共鸣 + 成分背书 + 神效特写 + 限时 CTA",
+    "replicable_patterns": [
+      "镜头怼脸开场",
+      "皮肤前后对比",
+      "成分关键词浮窗",
+      "倒计时式 CTA",
+      "BGM 卡点切换"
+    ],
+    "potential_concerns": [
+      "前后对比可能受滤镜美化",
+      "目标人群偏窄,男性几乎不会看完",
+      "成分讲解较短,信任建立不够厚",
+      "限时优惠用法过频会让粉丝钝化"
+    ]
+  },
+  "key_moments": [
+    {
+      "type": "hook",
+      "primary_type": "hook",
+      "secondary_type": "curiosity_gap",
+      "start_time": "00:00:00",
+      "end_time": "00:00:03",
+      "title": "开场反差",
+      "description": "镜头怼脸特写,模特素颜状态 + 大字幕『熬夜还不长痘?』",
+      "analysis": "用问句钩住目标人群最具体的痛点,镜头近到能看见毛孔细节,真实感拉满。怼脸 + 反常识问题的组合是抖音美妆类目验证过的开场范式,3 秒完播率显著高于均值。",
+      "viral_score": 9.0,
+      "_frame_file": "01_hook_开场反差.jpg",
+      "_clip_file": "01_hook_开场反差.mp4"
+    },
+    {
+      "type": "pain_point",
+      "primary_type": "pain_point",
+      "secondary_type": "relatability",
+      "start_time": "00:00:03",
+      "end_time": "00:00:08",
+      "title": "暗黄痛点",
+      "description": "镜面镜头视角,展示素颜暗黄、毛孔粗大、细纹,光线刻意压暗。",
+      "analysis": "镜面镜头视角让观众感觉是自己在照镜子,触发认领心理。光线压暗放大问题,为后续解决方案铺垫。这种『假装是用户自己』的拍法是激发代入感最高效的工具。",
+      "viral_score": 8.5,
+      "_frame_file": "02_pain_暗黄痛点.jpg",
+      "_clip_file": "02_pain_暗黄痛点.mp4"
+    },
+    {
+      "type": "authority",
+      "primary_type": "authority",
+      "secondary_type": "value",
+      "start_time": "00:00:08",
+      "end_time": "00:00:14",
+      "title": "成分讲解",
+      "description": "黑板风格画面,VC 和 VA 分子结构图,配字幕『夜间修护、白天抗氧』。",
+      "analysis": "用成分原理建立专业权威感。把『功效』拆解为『成分逻辑』,提升内容可信度。此时观众认知从『她在卖货』切换为『她在科普』,降低防御心理,为后续转化铺路。",
+      "viral_score": 7.5,
+      "_frame_file": "03_authority_成分讲解.jpg",
+      "_clip_file": "03_authority_成分讲解.mp4"
+    },
+    {
+      "type": "transformation",
+      "primary_type": "transformation",
+      "secondary_type": "super_effect",
+      "start_time": "00:00:14",
+      "end_time": "00:00:21",
+      "title": "28天对比",
+      "description": "左右分屏对比,左侧『第1天』,右侧『第28天』,同角度同光线,皮肤明显提亮。",
+      "analysis": "Transformation 是美妆爆款的硬通货。同角度同光线是关键 —— 不是滤镜不是化妆,这种『真实感』让前后对比的说服力指数级提升。这一段决定了视频的转化天花板。",
+      "viral_score": 9.5,
+      "_frame_file": "04_transformation_28天对比.jpg",
+      "_clip_file": "04_transformation_28天对比.mp4"
+    },
+    {
+      "type": "social_proof",
+      "primary_type": "social_proof",
+      "secondary_type": "urgency",
+      "start_time": "00:00:21",
+      "end_time": "00:00:25",
+      "title": "万人回购",
+      "description": "屏幕弹幕飞过『回购第N次』字幕,搭配『1万+人买过』数据。",
+      "analysis": "他证 + 紧迫感的组合拳。万人回购数据消除了『我会不会被坑』的担忧,弹幕『用户证言』制造从众心理。这一步把决策从『要不要试』推到『什么时候试』。",
+      "viral_score": 8.5,
+      "_frame_file": "05_social_proof_万人回购.jpg",
+      "_clip_file": "05_social_proof_万人回购.mp4"
+    },
+    {
+      "type": "cta",
+      "primary_type": "cta",
+      "secondary_type": "urgency",
+      "start_time": "00:00:25",
+      "end_time": "00:00:28",
+      "title": "限时套装",
+      "description": "购物车图标 + 『今日下单 8 折』 + 倒计时数字。",
+      "analysis": "在情绪和信任都达到峰值的时刻给出 CTA,转化效率最高。倒计时数字制造紧迫感,8 折是给犹豫者的最后一脚 —— 注意不是直接价格,而是『折扣』的相对感觉,更刺激。",
+      "viral_score": 8.0,
+      "_frame_file": "06_cta_限时套装.jpg",
+      "_clip_file": "06_cta_限时套装.mp4"
+    }
+  ],
+  "visual_style": {
+    "color_palette": "暖色调为主,粉橘色背景,产品高饱和,皮肤展示用偏冷的高级感打光",
+    "shot_language": "镜面视角 + 黑板讲解 + 分屏对比的三段式切换,节奏紧凑,平均 2.5 秒一切",
+    "text_overlay": "大字号黑体描白边,关键词用红色与品牌橘色对比,字幕位置贴近脸部增加视线锁定",
+    "bgm_role": "前段悬念低音,中段轻快节拍推进,CTA 段卡点强节奏催促"
+  },
+  "improvement_suggestions": [
+    "增加成分实验室画面提升科学背书",
+    "在 0:14 加入用户晒图弹幕增加他证",
+    "缩短开篇 1 秒,把对比前置",
+    "结尾加入『适用人群』清单避免错配人群退货",
+    "BGM 在 CTA 段可以再激烈半档"
+  ]
+}

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ local.total }} 条视频横向对比</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=EB+Garamond:ital,wght@0,400;0,500;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+
+  /* ---------- 主题变量(与 report_template.html 完全一致) ---------- */
+  :root, body.theme-editorial {
+    --bg: #fafaf7; --bg-card: #ffffff;
+    --ink: #1a1a1a; --ink-soft: #404040; --ink-muted: #737373; --ink-faint: #a3a3a3;
+    --line: #e5e5e5; --line-soft: #f0f0ed;
+    --accent: #b91c1c; --accent-soft: #fef2f2;
+    --serif: "Noto Serif SC", "EB Garamond", "Times New Roman", serif;
+    --sans: "Noto Sans SC", "Inter", -apple-system, system-ui, sans-serif;
+    --mono: "JetBrains Mono", "SF Mono", Menlo, monospace;
+    --display: var(--serif);
+    --title-size: 52px; --title-weight: 700;
+    --section-num-style: italic;
+  }
+  body.theme-reelforge-dark {
+    --bg: #0f0f10; --bg-card: #1a1a1c;
+    --ink: #f5f5f0; --ink-soft: #d4d4cf; --ink-muted: #8a8a85; --ink-faint: #5a5a55;
+    --line: #2a2a2c; --line-soft: #232325;
+    --accent: #d4af37; --accent-soft: #2a2418;
+    --title-size: 56px;
+  }
+  body.theme-xiaohongshu {
+    --bg: #fff5ed; --bg-card: #ffffff;
+    --ink: #2c1810; --ink-soft: #5c3a28; --ink-muted: #8a6a5a; --ink-faint: #b8a090;
+    --line: #f0e0d0; --line-soft: #f9ece0;
+    --accent: #ff2442; --accent-soft: #ffe8ec;
+    --serif: "ZCOOL XiaoWei", "Noto Serif SC", serif;
+    --display: "Ma Shan Zheng", "ZCOOL XiaoWei", serif;
+    --title-size: 60px; --title-weight: 400;
+    --section-num-style: normal;
+  }
+
+  /* 12 种 badge,沿用单视频模板的配色 */
+  .badge-hook { background: #6d28d9; color: #f3eeff; }
+  .badge-curiosity_gap { background: #f3eeff; color: #5b21b6; border: 1px solid #e0d4ff; }
+  .badge-pain_point { background: #b91c1c; color: #fef2f2; }
+  .badge-relatability { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  .badge-authority { background: #1d4ed8; color: #eff6ff; }
+  .badge-social_proof { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+  .badge-super_effect { background: #b45309; color: #fffbeb; }
+  .badge-transformation { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+  .badge-twist { background: #c2410c; color: #fff7ed; }
+  .badge-urgency { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+  .badge-value { background: #047857; color: #ecfdf5; }
+  .badge-cta { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+
+  body.theme-reelforge-dark .badge-curiosity_gap { background: #2a1e3a; color: #c4b5fd; border-color: #4c2f7a; }
+  body.theme-reelforge-dark .badge-relatability { background: #2c1a1a; color: #fca5a5; border-color: #5c2a2a; }
+  body.theme-reelforge-dark .badge-social_proof { background: #1a2540; color: #93c5fd; border-color: #2a4070; }
+  body.theme-reelforge-dark .badge-transformation { background: #2e2410; color: #fcd34d; border-color: #5c4720; }
+  body.theme-reelforge-dark .badge-urgency { background: #2e1c12; color: #fdba74; border-color: #5c3a25; }
+  body.theme-reelforge-dark .badge-cta { background: #122c22; color: #6ee7b7; border-color: #1f5c44; }
+
+  /* Reset */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: var(--sans); line-height: 1.7;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 80px 48px 120px; }
+
+  /* Masthead */
+  .masthead { border-bottom: 1px solid var(--ink); padding-bottom: 36px; margin-bottom: 56px; }
+  .eyebrow {
+    font-size: 12px; font-weight: 500; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--ink-muted);
+    margin-bottom: 28px; display: flex; align-items: center; gap: 16px;
+  }
+  .eyebrow::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .eyebrow .stamp { color: var(--accent); font-weight: 700; }
+  .title {
+    font-family: var(--display); font-size: var(--title-size);
+    font-weight: var(--title-weight, 700); line-height: 1.15;
+    letter-spacing: -0.015em; color: var(--ink); margin-bottom: 24px;
+  }
+  .deck {
+    font-family: var(--serif); font-style: italic; font-size: 20px;
+    color: var(--ink-soft); line-height: 1.5; max-width: 760px;
+  }
+  body.theme-xiaohongshu .deck { font-style: normal; }
+  .meta-row {
+    margin-top: 32px; display: flex; flex-wrap: wrap; gap: 0;
+    font-size: 13px; color: var(--ink-muted);
+  }
+  .meta-row > * { padding: 0 18px; border-left: 1px solid var(--line); }
+  .meta-row > *:first-child { padding-left: 0; border-left: none; }
+  .meta-row .k { color: var(--ink-faint); margin-right: 6px; }
+  .meta-row .v { color: var(--ink-soft); font-weight: 500; }
+
+  /* Stats row(顶部 4 个大数字) */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 24px; margin-bottom: 64px; padding: 40px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .stat-block { text-align: left; }
+  .stat-label {
+    font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--ink-muted); margin-bottom: 10px;
+  }
+  .stat-value {
+    font-family: var(--display); font-size: 56px; font-weight: 700;
+    line-height: 1; letter-spacing: -0.03em; color: var(--ink);
+  }
+  .stat-value .denom { font-size: 18px; color: var(--ink-faint); font-weight: 400; margin-left: 4px; }
+  .stat-sub {
+    margin-top: 8px; font-size: 12px; color: var(--ink-muted);
+  }
+
+  /* Section */
+  .section { margin-top: 80px; }
+  .section-head {
+    margin-bottom: 32px; padding-bottom: 16px;
+    border-bottom: 1px solid var(--ink);
+    display: flex; align-items: baseline; gap: 16px;
+  }
+  .section-num {
+    font-family: var(--display); font-size: 20px;
+    color: var(--ink-faint); font-style: var(--section-num-style);
+  }
+  .section-title {
+    font-family: var(--display); font-size: 28px; font-weight: 700;
+    color: var(--ink); letter-spacing: -0.01em;
+  }
+  body.theme-xiaohongshu .section-title { font-weight: 400; }
+  .section-sub {
+    margin-left: auto; font-size: 12px; color: var(--ink-muted);
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .section-intro {
+    font-family: var(--serif); font-style: italic; font-size: 17px;
+    color: var(--ink-soft); margin-bottom: 28px; max-width: 760px;
+  }
+  body.theme-xiaohongshu .section-intro { font-style: normal; }
+
+  /* Top takeaway 横幅 */
+  .takeaway {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 24px 32px; margin: 0 0 56px;
+    display: flex; gap: 24px; align-items: flex-start;
+  }
+  .takeaway-label {
+    font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700;
+    white-space: nowrap; padding-top: 6px;
+  }
+  .takeaway-text {
+    font-family: var(--display); font-size: 22px; line-height: 1.45;
+    color: var(--ink); font-weight: 500;
+  }
+
+  /* 视频卡片矩阵 */
+  .videos-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .video-card {
+    background: var(--bg-card); border: 1px solid var(--line);
+    padding: 24px 26px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .video-card-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  }
+  .video-card-title {
+    font-family: var(--display); font-size: 19px; font-weight: 700;
+    line-height: 1.25; color: var(--ink); letter-spacing: -0.005em;
+  }
+  body.theme-xiaohongshu .video-card-title { font-weight: 400; }
+  .video-card-score {
+    font-family: var(--display); font-size: 32px; font-weight: 700;
+    color: var(--accent); line-height: 1; white-space: nowrap;
+  }
+  .video-card-score .denom {
+    font-size: 13px; color: var(--ink-faint); font-weight: 400;
+  }
+  .video-card-meta {
+    display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .video-card-meta .k { color: var(--ink-faint); }
+  .video-card-formula {
+    font-family: var(--serif); font-size: 14px; line-height: 1.5;
+    color: var(--ink-soft); padding: 12px 0;
+    border-top: 1px dashed var(--line);
+    border-bottom: 1px dashed var(--line);
+    font-style: italic;
+  }
+  body.theme-xiaohongshu .video-card-formula { font-style: normal; }
+  .video-card-bar {
+    height: 4px; background: var(--line); border-radius: 2px; overflow: hidden;
+  }
+  .video-card-bar .fill {
+    height: 100%; background: var(--accent);
+  }
+
+  /* 频次条 */
+  .freq-list { display: flex; flex-direction: column; gap: 12px; }
+  .freq-row { display: grid; grid-template-columns: 120px 1fr 40px; align-items: center; gap: 14px; }
+  .freq-label {
+    font-size: 12px; font-weight: 500; padding: 4px 10px;
+    border-radius: 2px; text-align: center;
+  }
+  .freq-bar {
+    height: 8px; background: var(--line-soft); border-radius: 2px; overflow: hidden;
+  }
+  .freq-bar .fill { height: 100%; background: var(--ink-soft); }
+  .freq-count {
+    font-family: var(--mono); font-size: 13px; color: var(--ink-soft); text-align: right;
+  }
+
+  /* 智能洞察块 */
+  .insight-group { margin-bottom: 40px; }
+  .insight-group-title {
+    font-family: var(--display); font-size: 18px; font-weight: 700;
+    color: var(--ink); margin-bottom: 16px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  }
+  body.theme-xiaohongshu .insight-group-title { font-weight: 400; }
+
+  .insight-list { display: flex; flex-direction: column; gap: 16px; }
+  .insight-item {
+    background: var(--bg-card); border: 1px solid var(--line);
+    padding: 20px 24px; display: flex; gap: 16px; align-items: flex-start;
+  }
+  .insight-item-num {
+    font-family: var(--display); font-size: 28px; font-weight: 700;
+    color: var(--accent); line-height: 1; min-width: 40px;
+  }
+  .insight-item-body { flex: 1; }
+  .insight-item-title {
+    font-family: var(--display); font-size: 17px; font-weight: 700;
+    color: var(--ink); margin-bottom: 6px;
+  }
+  body.theme-xiaohongshu .insight-item-title { font-weight: 400; }
+  .insight-item-detail {
+    font-size: 14px; color: var(--ink-soft); line-height: 1.6;
+  }
+  .insight-item-examples {
+    margin-top: 8px; font-size: 12px; color: var(--ink-muted);
+    font-family: var(--mono);
+  }
+
+  .risk-list { display: flex; flex-direction: column; gap: 10px; }
+  .risk-item {
+    background: var(--accent-soft); border-left: 3px solid var(--accent);
+    padding: 12px 18px; font-size: 14px; color: var(--ink);
+    line-height: 1.6;
+  }
+
+  .empty-note {
+    padding: 32px; text-align: center; color: var(--ink-muted);
+    border: 1px dashed var(--line); font-size: 14px;
+  }
+
+  /* Footer */
+  .colophon {
+    margin-top: 96px; padding-top: 32px; border-top: 2px solid var(--ink);
+    font-size: 12px; color: var(--ink-muted); line-height: 1.7;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 24px;
+  }
+  .colophon .left { max-width: 480px; }
+  .colophon .right { text-align: right; font-family: var(--mono); }
+  .colophon code {
+    font-family: var(--mono); font-size: 11px;
+    background: var(--line-soft); padding: 1px 6px; border-radius: 2px;
+  }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 48px 24px 80px; }
+    .title { font-size: 36px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .stat-value { font-size: 40px; }
+    .section-title { font-size: 22px; }
+    .videos-grid { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    body.theme-reelforge-dark { background: #fff; color: #000; }
+  }
+</style>
+</head>
+<body class="theme-{{ theme }}">
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="eyebrow">
+      <span class="stamp">VIRAL VIDEO COMPARISON</span>
+      <span>{{ local.total }} 条视频横向对比报告</span>
+    </div>
+    <h1 class="title">同框看 {{ local.total }} 条<br>找出可复用的爆款引擎</h1>
+    <p class="deck">把单条视频的拆解叠在一起,共性才会浮出水面。这份报告做两件事:一是用本地统计把硬数据并排放出来,二是让 Gemini 二次阅读所有 JSON,提炼共性钩子、可迁移结构、风险点。</p>
+    <div class="meta-row">
+      <span><span class="k">视频数</span><span class="v">{{ local.total }}</span></span>
+      <span><span class="k">平均分</span><span class="v">{{ "%.1f"|format(local.avg_overall) }}</span></span>
+      <span><span class="k">最高分</span><span class="v">{{ "%.1f"|format(local.max_overall) }}</span></span>
+      <span><span class="k">最低分</span><span class="v">{{ "%.1f"|format(local.min_overall) }}</span></span>
+      <span><span class="k">生成时间</span><span class="v">{{ generated_at }}</span></span>
+    </div>
+  </header>
+
+  <!-- ============ STATS ============ -->
+  <section class="stats-row">
+    <div class="stat-block">
+      <div class="stat-label">视频总数</div>
+      <div class="stat-value">{{ local.total }}<span class="denom">条</span></div>
+      <div class="stat-sub">已成功分析</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-label">综合分均值</div>
+      <div class="stat-value">{{ "%.1f"|format(local.avg_overall) }}<span class="denom">/10</span></div>
+      <div class="stat-sub">极差 {{ "%.1f"|format(local.max_overall - local.min_overall) }}</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-label">钩子均值</div>
+      <div class="stat-value">{{ "%.1f"|format(local.avg_hook) }}<span class="denom">/10</span></div>
+      <div class="stat-sub">前 3 秒抓人能力</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-label">关键时刻类型数</div>
+      <div class="stat-value">{{ local.type_freq|length }}<span class="denom">/12</span></div>
+      <div class="stat-sub">不同 type 已覆盖</div>
+    </div>
+  </section>
+
+  <!-- ============ TOP TAKEAWAY(Gemini 一句话总结)============ -->
+  {% if cross and cross.top_takeaway %}
+  <div class="takeaway">
+    <div class="takeaway-label">★ 一句话洞察</div>
+    <div class="takeaway-text">{{ cross.top_takeaway }}</div>
+  </div>
+  {% endif %}
+
+  <!-- ============ 视频矩阵 ============ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">I.</span>
+      <h2 class="section-title">视频并排</h2>
+      <span class="section-sub">{{ local.videos|length }} videos</span>
+    </div>
+    <p class="section-intro">每条视频一张卡片,综合评分和爆款公式直接对齐看,差异一目了然。</p>
+    <div class="videos-grid">
+      {% for v in local.videos %}
+      <div class="video-card">
+        <div class="video-card-head">
+          <h3 class="video-card-title">{{ v.title }}</h3>
+          <div class="video-card-score">{{ "%.1f"|format(v.overall_score) }}<span class="denom">/10</span></div>
+        </div>
+        <div class="video-card-meta">
+          <span><span class="k">时长</span> {{ "%.0f"|format(v.duration) }}s</span>
+          <span><span class="k">品类</span> {{ v.category }}</span>
+          <span><span class="k">结构</span> {{ v.narrative_structure }}</span>
+          <span><span class="k">片段</span> {{ v.moment_count }}</span>
+        </div>
+        <div class="video-card-formula">{{ v.viral_formula }}</div>
+        <div class="video-card-bar">
+          <div class="fill" style="width: {{ (v.overall_score / 10 * 100)|round(0) }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ============ TYPE 频次 ============ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">II.</span>
+      <h2 class="section-title">关键时刻类型分布</h2>
+      <span class="section-sub">type frequency</span>
+    </div>
+    <p class="section-intro">这批视频里哪几种"瞬间"出现得最多?排在前面的就是这个品类的爆款共性引擎。副类型按 0.5 权重计入。</p>
+    <div class="freq-list">
+      {% set max_freq = (local.type_freq | map(attribute=1) | max) if local.type_freq else 1 %}
+      {% for type_key, count in local.type_freq %}
+      <div class="freq-row">
+        <span class="freq-label badge-{{ type_key }}">{{ type_labels.get(type_key, type_key) }}</span>
+        <div class="freq-bar"><div class="fill" style="width: {{ (count / max_freq * 100)|round(1) }}%"></div></div>
+        <div class="freq-count">{{ "%.1f"|format(count) }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ============ GEMINI 智能洞察 ============ -->
+  {% if cross %}
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">III.</span>
+      <h2 class="section-title">共性洞察 · Gemini 二次解读</h2>
+      <span class="section-sub">cross-video patterns</span>
+    </div>
+    <p class="section-intro">让 Gemini 看完所有 JSON,从横向视角提炼共性钩子、可迁移结构、差异点和风险。这是单条视频报告做不到的。</p>
+
+    <!-- 共性钩子 -->
+    {% if cross.common_hooks %}
+    <div class="insight-group">
+      <div class="insight-group-title">共性钩子套路</div>
+      <div class="insight-list">
+        {% for h in cross.common_hooks %}
+        <div class="insight-item">
+          <div class="insight-item-num">{{ "%02d"|format(loop.index) }}</div>
+          <div class="insight-item-body">
+            <div class="insight-item-title">{{ h.pattern }}</div>
+            <div class="insight-item-detail">{{ h.why_it_works }}</div>
+            {% if h.examples %}
+            <div class="insight-item-examples">出现于:{{ h.examples|join("、") }}</div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- 共性痛点 -->
+    {% if cross.common_pain_points %}
+    <div class="insight-group">
+      <div class="insight-group-title">共性痛点</div>
+      <div class="insight-list">
+        {% for p in cross.common_pain_points %}
+        <div class="insight-item">
+          <div class="insight-item-num">{{ "%02d"|format(loop.index) }}</div>
+          <div class="insight-item-body">
+            <div class="insight-item-title">{{ p.pain }}</div>
+            {% if p.examples %}
+            <div class="insight-item-examples">出现于:{{ p.examples|join("、") }}</div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- 可迁移结构 -->
+    {% if cross.transferable_structures %}
+    <div class="insight-group">
+      <div class="insight-group-title">可迁移结构</div>
+      <div class="insight-list">
+        {% for t in cross.transferable_structures %}
+        <div class="insight-item">
+          <div class="insight-item-num">{{ "%02d"|format(loop.index) }}</div>
+          <div class="insight-item-body">
+            <div class="insight-item-title">{{ t.structure }}</div>
+            <div class="insight-item-detail">
+              <strong>原视频:</strong>{{ t.from_video }}<br>
+              <strong>可套用到:</strong>{{ t.transfer_to }}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- 差异点 -->
+    {% if cross.differentiators %}
+    <div class="insight-group">
+      <div class="insight-group-title">各自的差异化亮点</div>
+      <div class="insight-list">
+        {% for d in cross.differentiators %}
+        <div class="insight-item">
+          <div class="insight-item-num">{{ "%02d"|format(loop.index) }}</div>
+          <div class="insight-item-body">
+            <div class="insight-item-title">{{ d.video }}</div>
+            <div class="insight-item-detail">{{ d.what_makes_it_unique }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- 风险提示 -->
+    {% if cross.risk_alerts %}
+    <div class="insight-group">
+      <div class="insight-group-title">⚠ 如果要照搬,警惕这些</div>
+      <div class="risk-list">
+        {% for r in cross.risk_alerts %}
+        <div class="risk-item">{{ r }}</div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </section>
+  {% else %}
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">III.</span>
+      <h2 class="section-title">共性洞察</h2>
+      <span class="section-sub">cross-video patterns</span>
+    </div>
+    <div class="empty-note">
+      智能聚合未运行(可能是 --no-llm 或未配置 API key)<br>
+      重跑命令时去掉 --no-llm 即可生成共性洞察、可迁移结构、风险提示
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ============ 叙事结构分布 ============ -->
+  {% if local.structure_freq %}
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">IV.</span>
+      <h2 class="section-title">叙事结构分布</h2>
+      <span class="section-sub">narrative structures</span>
+    </div>
+    <div class="freq-list">
+      {% set max_struct = (local.structure_freq | map(attribute=1) | max) if local.structure_freq else 1 %}
+      {% for s, n in local.structure_freq %}
+      <div class="freq-row">
+        <span class="freq-label" style="background: var(--line-soft); color: var(--ink-soft);">{{ s }}</span>
+        <div class="freq-bar"><div class="fill" style="width: {{ (n / max_struct * 100)|round(1) }}%"></div></div>
+        <div class="freq-count">{{ n }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Footer -->
+  <footer class="colophon">
+    <div class="left">
+      <p style="margin-bottom: 6px; color: var(--ink); font-weight: 500;">关于本报告</p>
+      <p>由 <strong>viral-video-analyzer</strong> 的 <code>compare_videos.py</code> 自动生成。本地聚合 + Gemini 二次智能解读,产出共性引擎洞察。</p>
+    </div>
+    <div class="right">
+      <div>generated · <code>{{ generated_at }}</code></div>
+      <div>model · <code>{{ model_used }}</code></div>
+      <div>theme · <code>{{ theme }}</code></div>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

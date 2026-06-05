@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ video_meta.title }} · 爆款拆解报告</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=EB+Garamond:ital,wght@0,400;0,500;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+  /* ===========================================================
+     CSS 变量系统 — 主题通过 body.theme-xxx 覆盖
+     =========================================================== */
+
+  /* ---------- THEME: editorial(默认,研报风) ---------- */
+  :root, body.theme-editorial {
+    --bg: #fafaf7;
+    --bg-card: #ffffff;
+    --ink: #1a1a1a;
+    --ink-soft: #404040;
+    --ink-muted: #737373;
+    --ink-faint: #a3a3a3;
+    --line: #e5e5e5;
+    --line-soft: #f0f0ed;
+    --accent: #b91c1c;
+    --accent-soft: #fef2f2;
+
+    --serif: "Noto Serif SC", "EB Garamond", "Times New Roman", "Source Han Serif SC", "STSong", serif;
+    --sans: "Noto Sans SC", "Inter", -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "SF Mono", Menlo, monospace;
+    --display: var(--serif);
+
+    --thumb-bg: #000;
+    --no-thumb-bg: #f5f5f0;
+
+    --title-size: 52px;
+    --title-weight: 700;
+    --section-num-style: italic;
+    --formula-card-bg: var(--bg-card);
+    --formula-corner: var(--accent);
+  }
+
+  /* ---------- THEME: reelforge-dark(深色金调) ---------- */
+  body.theme-reelforge-dark {
+    --bg: #0f0f10;
+    --bg-card: #1a1a1c;
+    --ink: #f5f5f0;
+    --ink-soft: #d4d4cf;
+    --ink-muted: #8a8a85;
+    --ink-faint: #5a5a55;
+    --line: #2a2a2c;
+    --line-soft: #232325;
+    --accent: #d4af37;
+    --accent-soft: #2a2418;
+
+    --thumb-bg: #000;
+    --no-thumb-bg: #232325;
+
+    --title-size: 56px;
+    --title-weight: 700;
+    --section-num-style: italic;
+    --formula-card-bg: #16161a;
+    --formula-corner: var(--accent);
+  }
+
+  /* ---------- THEME: xiaohongshu(暖色 C 端风) ---------- */
+  body.theme-xiaohongshu {
+    --bg: #fff5ed;
+    --bg-card: #ffffff;
+    --ink: #2c1810;
+    --ink-soft: #5c3a28;
+    --ink-muted: #8a6a5a;
+    --ink-faint: #b8a090;
+    --line: #f0e0d0;
+    --line-soft: #f9ece0;
+    --accent: #ff2442;
+    --accent-soft: #ffe8ec;
+
+    --serif: "ZCOOL XiaoWei", "Noto Serif SC", "Source Han Serif SC", serif;
+    --sans: "Noto Sans SC", -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "SF Mono", Menlo, monospace;
+    --display: "Ma Shan Zheng", "ZCOOL XiaoWei", "Noto Serif SC", serif;
+
+    --thumb-bg: #2c1810;
+    --no-thumb-bg: #f9ece0;
+
+    --title-size: 60px;
+    --title-weight: 400;
+    --section-num-style: normal;
+    --formula-card-bg: #fff9f3;
+    --formula-corner: var(--accent);
+  }
+
+  /* ===========================================================
+     12 种 badge 配色 — 按 6 组色系 × 主/副 区分
+     主类型:深填充 + 浅文字  副类型:浅填充 + 深文字
+     =========================================================== */
+
+  /* 抓人 — 紫 */
+  .badge-hook          { background: #6d28d9; color: #f3eeff; }
+  .badge-curiosity_gap { background: #f3eeff; color: #5b21b6; border: 1px solid #e0d4ff; }
+
+  /* 代入 — 暖红 */
+  .badge-pain_point   { background: #b91c1c; color: #fef2f2; }
+  .badge-relatability { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+  /* 背书 — 蓝 */
+  .badge-authority    { background: #1d4ed8; color: #eff6ff; }
+  .badge-social_proof { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+
+  /* 效果 — 琥珀 */
+  .badge-super_effect   { background: #b45309; color: #fffbeb; }
+  .badge-transformation { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+
+  /* 节奏 — 橙 */
+  .badge-twist   { background: #c2410c; color: #fff7ed; }
+  .badge-urgency { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+
+  /* 价值 — 绿 */
+  .badge-value { background: #047857; color: #ecfdf5; }
+  .badge-cta   { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+
+  .badge-default { background: var(--line-soft); color: var(--ink-muted); }
+
+  /* 深色主题下,浅填充 badge 需要降亮度避免刺眼 */
+  body.theme-reelforge-dark .badge-curiosity_gap { background: #2a1e3a; color: #c4b5fd; border-color: #4c2f7a; }
+  body.theme-reelforge-dark .badge-relatability  { background: #2c1a1a; color: #fca5a5; border-color: #5c2a2a; }
+  body.theme-reelforge-dark .badge-social_proof  { background: #1a2540; color: #93c5fd; border-color: #2a4070; }
+  body.theme-reelforge-dark .badge-transformation{ background: #2e2410; color: #fcd34d; border-color: #5c4720; }
+  body.theme-reelforge-dark .badge-urgency       { background: #2e1c12; color: #fdba74; border-color: #5c3a25; }
+  body.theme-reelforge-dark .badge-cta           { background: #122c22; color: #6ee7b7; border-color: #1f5c44; }
+
+  /* ===========================================================
+     Reset + 基础排版
+     =========================================================== */
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { font-size: 16px; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-weight: 400;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 80px 48px 120px;
+  }
+
+  /* ----- Masthead ----- */
+  .masthead {
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 36px;
+    margin-bottom: 56px;
+  }
+  .eyebrow {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .eyebrow::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+  .eyebrow .stamp {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .title {
+    font-family: var(--display);
+    font-size: var(--title-size);
+    font-weight: var(--title-weight);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin-bottom: 24px;
+  }
+  .deck {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 20px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    max-width: 680px;
+  }
+  body.theme-xiaohongshu .deck { font-style: normal; }
+  .meta-row {
+    margin-top: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+  .meta-row > * {
+    padding: 0 18px;
+    border-left: 1px solid var(--line);
+  }
+  .meta-row > *:first-child { padding-left: 0; border-left: none; }
+  .meta-row .k {
+    color: var(--ink-faint);
+    margin-right: 6px;
+  }
+  .meta-row .v {
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+
+  /* ----- Score block ----- */
+  .score-block {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 56px;
+    align-items: start;
+    padding: 48px 0;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 64px;
+  }
+  .score-main { text-align: left; }
+  .score-label {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 12px;
+  }
+  .score-big {
+    font-family: var(--display);
+    font-size: 96px;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+  .score-big .denom {
+    font-size: 32px;
+    color: var(--ink-faint);
+    font-weight: 400;
+  }
+  .score-bar {
+    margin-top: 20px;
+    height: 4px;
+    background: var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .score-bar .fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.6s ease;
+  }
+  .score-side .formula-card {
+    background: var(--formula-card-bg);
+    border: 1px solid var(--line);
+    padding: 28px 32px;
+    position: relative;
+  }
+  .score-side .formula-card::before {
+    content: "";
+    position: absolute;
+    top: -1px; left: -1px;
+    width: 24px; height: 24px;
+    border-top: 2px solid var(--formula-corner);
+    border-left: 2px solid var(--formula-corner);
+  }
+  .formula-label {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .formula-text {
+    font-family: var(--serif);
+    font-size: 22px;
+    line-height: 1.45;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .formula-sub {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+  .formula-sub .k {
+    color: var(--ink-faint);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  /* ----- Section ----- */
+  .section {
+    margin-top: 80px;
+  }
+  .section-head {
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--ink);
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .section-num {
+    font-family: var(--display);
+    font-size: 20px;
+    color: var(--ink-faint);
+    font-style: var(--section-num-style);
+  }
+  .section-title {
+    font-family: var(--display);
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  body.theme-xiaohongshu .section-title { font-weight: 400; }
+  .section-sub {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--ink-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ----- Patterns tags ----- */
+  .patterns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .pattern-tag {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-weight: 500;
+    border-radius: 2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pattern-tag::before {
+    content: "";
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  /* ----- Concerns(潜在隐忧)----- */
+  .concerns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .concern-tag {
+    background: var(--accent-soft);
+    border: 1px dashed var(--accent);
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+    border-radius: 2px;
+  }
+
+  /* ----- Moments ----- */
+  .moments {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .moment {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    overflow: hidden;
+  }
+  .moment-thumb {
+    position: relative;
+    background: var(--thumb-bg);
+    aspect-ratio: 9 / 16;
+    max-height: 480px;
+    overflow: hidden;
+  }
+  .moment-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .moment-thumb .no-thumb {
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-faint);
+    font-size: 13px;
+    background: var(--no-thumb-bg);
+  }
+  .moment-thumb .play-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.0) 60%, rgba(0,0,0,0.5) 100%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 16px;
+    pointer-events: none;
+  }
+  .timestamp {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #fff;
+    background: rgba(0,0,0,0.7);
+    padding: 4px 10px;
+    border-radius: 2px;
+    letter-spacing: 0.05em;
+  }
+  .moment-body {
+    padding: 32px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .moment-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  .type-badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    padding: 4px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .type-badge.secondary {
+    font-weight: 500;
+    opacity: 0.85;
+  }
+
+  .moment-score {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .moment-score b {
+    font-family: var(--display);
+    font-size: 20px;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .moment-title {
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  body.theme-xiaohongshu .moment-title { font-weight: 400; }
+  .moment-desc {
+    font-size: 14px;
+    color: var(--ink-muted);
+    line-height: 1.6;
+    font-style: italic;
+  }
+  body.theme-xiaohongshu .moment-desc { font-style: normal; }
+  .moment-analysis {
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.75;
+    margin-top: 8px;
+    padding-left: 16px;
+    border-left: 3px solid var(--accent);
+  }
+  .moment-video {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+  }
+  .moment-video details summary {
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--ink-muted);
+    font-weight: 500;
+    user-select: none;
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .moment-video details summary::-webkit-details-marker { display: none; }
+  .moment-video details summary::before {
+    content: "▸";
+    transition: transform 0.15s ease;
+    color: var(--accent);
+  }
+  .moment-video details[open] summary::before {
+    transform: rotate(90deg);
+  }
+  .moment-video details summary:hover { color: var(--ink); }
+  .moment-video video {
+    margin-top: 12px;
+    width: 100%;
+    max-height: 480px;
+    background: #000;
+    border-radius: 2px;
+  }
+
+  /* ----- Visual style grid ----- */
+  .vstyle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .vstyle-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    padding: 24px 28px;
+  }
+  .vstyle-label {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 10px;
+  }
+  .vstyle-value {
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  body.theme-xiaohongshu .vstyle-value { font-family: var(--sans); }
+
+  /* ----- Suggestions ----- */
+  .suggestions {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .suggestion {
+    display: flex;
+    gap: 32px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: flex-start;
+  }
+  .suggestion:last-child { border-bottom: none; }
+  .suggestion-num {
+    font-family: var(--display);
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    min-width: 48px;
+    font-feature-settings: "tnum";
+  }
+  .suggestion-text {
+    font-family: var(--serif);
+    font-size: 19px;
+    line-height: 1.5;
+    color: var(--ink);
+    padding-top: 6px;
+  }
+  body.theme-xiaohongshu .suggestion-text { font-family: var(--sans); }
+
+  /* ----- Footer ----- */
+  .colophon {
+    margin-top: 96px;
+    padding-top: 32px;
+    border-top: 2px solid var(--ink);
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.7;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+  .colophon .left { max-width: 480px; }
+  .colophon .right { text-align: right; font-family: var(--mono); }
+  .colophon code {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--line-soft);
+    padding: 1px 6px;
+    border-radius: 2px;
+  }
+
+  /* ----- Responsive ----- */
+  @media (max-width: 760px) {
+    .wrap { padding: 48px 24px 80px; }
+    .title { font-size: 36px; }
+    .deck { font-size: 17px; }
+    .score-block { grid-template-columns: 1fr; gap: 32px; }
+    .score-big { font-size: 72px; }
+    .moment { grid-template-columns: 1fr; }
+    .moment-thumb { aspect-ratio: 16 / 9; max-height: 280px; }
+    .moment-body { padding: 24px; }
+    .moment-title { font-size: 22px; }
+    .vstyle-grid { grid-template-columns: 1fr; }
+    .section-title { font-size: 24px; }
+    .meta-row > * { padding: 4px 12px; }
+  }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    body.theme-reelforge-dark { background: #fff; color: #000; }
+    .moment-video details:not([open]) { display: none; }
+    .moment-video video { display: none; }
+  }
+</style>
+</head>
+<body class="theme-{{ theme }}">
+<div class="wrap">
+
+  <!-- ============ MASTHEAD ============ -->
+  <header class="masthead">
+    <div class="eyebrow">
+      <span class="stamp">VIRAL VIDEO ANALYSIS</span>
+      <span>爆款短视频深度拆解报告</span>
+    </div>
+    <h1 class="title">{{ video_meta.title }}</h1>
+    <p class="deck">{{ viral_analysis.core_appeal }}</p>
+    <div class="meta-row">
+      <span><span class="k">时长</span><span class="v">{{ "%.1f"|format(video_meta.duration_seconds) }}s</span></span>
+      <span><span class="k">平台</span><span class="v">{{ platform_label }}</span></span>
+      <span><span class="k">品类</span><span class="v">{{ video_meta.category }}</span></span>
+      <span><span class="k">人群</span><span class="v">{{ video_meta.target_audience }}</span></span>
+      <span><span class="k">结构</span><span class="v">{{ viral_analysis.narrative_structure }}</span></span>
+    </div>
+  </header>
+
+  <!-- ============ SCORE ============ -->
+  <section class="score-block">
+    <div class="score-main">
+      <div class="score-label">综合爆款评分</div>
+      <div class="score-big">{{ "%.1f"|format(viral_analysis.overall_score) }}<span class="denom"> / 10</span></div>
+      <div class="score-bar"><div class="fill" style="width: {{ (viral_analysis.overall_score / 10 * 100)|round(1) }}%"></div></div>
+      <div style="margin-top: 24px; font-size: 13px; color: var(--ink-muted); display: flex; gap: 24px;">
+        <span><span style="color: var(--ink-faint);">钩子强度</span> &nbsp;<b style="font-family: var(--display); color: var(--ink); font-size: 16px;">{{ "%.1f"|format(viral_analysis.hook_strength) }}</b></span>
+        <span><span style="color: var(--ink-faint);">关键时刻</span> &nbsp;<b style="font-family: var(--display); color: var(--ink); font-size: 16px;">{{ key_moments|length }}</b></span>
+      </div>
+    </div>
+    <div class="score-side">
+      <div class="formula-card">
+        <div class="formula-label">★ 爆款公式</div>
+        <div class="formula-text">{{ viral_analysis.viral_formula }}</div>
+        {% if viral_analysis.replicable_patterns %}
+        <div class="formula-sub">
+          <span class="k">可复制套路</span>
+          <div class="patterns">
+            {% for p in viral_analysis.replicable_patterns %}
+            <span class="pattern-tag">{{ p }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% if viral_analysis.potential_concerns %}
+        <div class="formula-sub">
+          <span class="k">潜在隐忧</span>
+          <div class="concerns">
+            {% for c in viral_analysis.potential_concerns %}
+            <span class="concern-tag">{{ c }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ KEY MOMENTS ============ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">I.</span>
+      <h2 class="section-title">关键时刻拆解</h2>
+      <span class="section-sub">{{ key_moments|length }} moments analyzed</span>
+    </div>
+
+    <div class="moments">
+      {% for m in key_moments %}
+      <article class="moment">
+        <div class="moment-thumb">
+          {% if m._frame_b64 %}
+          <img src="data:image/jpeg;base64,{{ m._frame_b64 }}" alt="{{ m.title }}">
+          {% else %}
+          <div class="no-thumb">关键帧未生成</div>
+          {% endif %}
+          <div class="play-overlay">
+            <span class="timestamp">{{ m.start_time }} → {{ m.end_time }}</span>
+          </div>
+        </div>
+        <div class="moment-body">
+          <div class="moment-head">
+            <span class="type-badge badge-{{ m.type }}">{{ type_labels.get(m.type, m.type) }}</span>
+            {% if m.secondary_type and m.secondary_type != m.type %}
+            <span class="type-badge secondary badge-{{ m.secondary_type }}">+ {{ type_labels.get(m.secondary_type, m.secondary_type) }}</span>
+            {% endif %}
+            {% if m.viral_score %}
+            <span class="moment-score">片段评分 <b>{{ "%.1f"|format(m.viral_score) }}</b></span>
+            {% endif %}
+          </div>
+          <h3 class="moment-title">{{ m.title }}</h3>
+          {% if m.description %}
+          <p class="moment-desc">{{ m.description }}</p>
+          {% endif %}
+          <div class="moment-analysis">{{ m.analysis }}</div>
+          {% if m._clip_file %}
+          <div class="moment-video">
+            <details>
+              <summary>播放该片段</summary>
+              <video src="clips/{{ m._clip_file }}" controls preload="metadata"></video>
+            </details>
+          </div>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ============ VISUAL STYLE ============ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">II.</span>
+      <h2 class="section-title">视觉与节奏</h2>
+      <span class="section-sub">visual & rhythm</span>
+    </div>
+    <div class="vstyle-grid">
+      <div class="vstyle-card">
+        <div class="vstyle-label">色彩</div>
+        <div class="vstyle-value">{{ visual_style.color_palette }}</div>
+      </div>
+      <div class="vstyle-card">
+        <div class="vstyle-label">运镜</div>
+        <div class="vstyle-value">{{ visual_style.shot_language }}</div>
+      </div>
+      <div class="vstyle-card">
+        <div class="vstyle-label">字幕</div>
+        <div class="vstyle-value">{{ visual_style.text_overlay }}</div>
+      </div>
+      <div class="vstyle-card">
+        <div class="vstyle-label">BGM</div>
+        <div class="vstyle-value">{{ visual_style.bgm_role }}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SUGGESTIONS ============ -->
+  {% if improvement_suggestions %}
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">III.</span>
+      <h2 class="section-title">复刻 · 优化建议</h2>
+      <span class="section-sub">if you were to remake this</span>
+    </div>
+    <div class="suggestions">
+      {% for s in improvement_suggestions %}
+      <div class="suggestion">
+        <div class="suggestion-num">{{ "%02d"|format(loop.index) }}</div>
+        <div class="suggestion-text">{{ s }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ============ COLOPHON ============ -->
+  <footer class="colophon">
+    <div class="left">
+      <p style="margin-bottom: 6px; color: var(--ink); font-weight: 500;">关于本报告</p>
+      <p>由 <strong>viral-video-analyzer</strong> skill 自动生成。Gemini 2.5 提供画面级理解,FFmpeg 切片,Jinja2 渲染。分析结果代表模型当下的判断,可作为人类决策的输入而非结论。</p>
+    </div>
+    <div class="right">
+      <div>generated · <code>{{ generated_at }}</code></div>
+      <div>model · <code>{{ model_used }}</code></div>
+      <div>vertical · <code>{{ vertical_used }}</code></div>
+      <div>theme · <code>{{ theme }}</code></div>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
